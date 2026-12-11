@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess for Beginners: Piece Guide, Opening Rules &amp; Mate-in-1 Trainer</title>
+<meta name="description" content="Learn how chess pieces move, their point values, the 3 golden opening rules, special moves, and practice with 5 interactive checkmate-in-one puzzles.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is the most common beginner chess mistake?","acceptedAnswer":{"@type":"Answer","text":"Leaving pieces undefended. Before every move, check whether the piece you move or any other piece can be captured for free."}},
+{"@type":"Question","name":"Should I move my queen out early?","acceptedAnswer":{"@type":"Answer","text":"No. An early queen is chased by minor pieces, which wastes time. Develop knights and bishops first."}},
+{"@type":"Question","name":"Why should I castle early?","acceptedAnswer":{"@type":"Answer","text":"Castling tucks your king behind pawns and brings a rook into play in a single move."}},
+{"@type":"Question","name":"Is it good to trade pieces when I am behind?","acceptedAnswer":{"@type":"Answer","text":"Usually not. Trade when you are ahead in material and avoid trades when you are behind."}}]}
+</script>
+<style>
+:root{
+  --bg:#17181a; --panel:#222427; --panel2:#2b2e32; --line:#3a3d42;
+  --text:#ece7da; --muted:#a8a396; --gold:#d4af37; --gold2:#f0d77a;
+  --light:#e8d9b0; --dark:#8a6d3b; --good:#6fcf8f; --bad:#f0827a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .5em;color:var(--gold2)}
+h1{font-size:clamp(2rem,6vw,3.4rem)}
+h2{font-size:clamp(1.5rem,4vw,2.1rem)}
+h3{font-size:1.2rem}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+header{padding:38px 0 18px;text-align:center}
+header p{color:var(--muted);max-width:60ch;margin:.4em auto 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+nav a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);font-size:.92rem;background:var(--panel)}
+nav a:hover{border-color:var(--gold);color:var(--gold2)}
+section{padding:34px 0}
+.lead{color:var(--muted);max-width:68ch}
+.ad{margin:22px auto;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);background:repeating-linear-gradient(45deg,#1c1d20,#1c1d20 10px,#1f2023 10px,#1f2023 20px);color:var(--muted);font-size:.8rem;text-align:center;max-width:100%}
+.ad-top{width:728px;height:90px}
+.ad-box{width:300px;height:250px}
+
+/* piece cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%;transition:border-color .2s,background .2s}
+.card:hover,.card[aria-expanded="true"]{border-color:var(--gold);background:var(--panel2)}
+.card .top{display:flex;align-items:center;gap:14px}
+.glyph{font-size:3rem;line-height:1;color:var(--gold2);width:56px;text-align:center;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
+.val{margin-left:auto;background:var(--gold);color:#1a1a1a;font-weight:700;border-radius:8px;padding:2px 10px;font-size:.85rem;white-space:nowrap}
+.card p{margin:.5em 0 0;font-size:.95rem}
+.tip{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.tip>div{overflow:hidden}
+.card[aria-expanded="true"] .tip{grid-template-rows:1fr}
+.tip-in{margin-top:10px;padding:10px 12px;border-left:3px solid var(--gold);background:#1b1c1f;font-size:.92rem;color:var(--light)}
+.hint{font-size:.8rem;color:var(--muted);margin-top:8px}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h3{margin-bottom:.3em}
+.box p{margin:0;font-size:.95rem;color:var(--text)}
+.box .tag{color:var(--gold);font-weight:700}
+
+/* board */
+.trainer{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;justify-items:center}
+.hud{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.score{background:var(--panel);border:1px solid var(--gold);border-radius:999px;padding:4px 16px;font-weight:700;color:var(--gold2)}
+#board{width:100%;max-width:520px;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:4px solid var(--gold);border-radius:6px;overflow:hidden;touch-action:manipulation}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:clamp(1.6rem,8.5vw,2.9rem);line-height:1;border:0;padding:0;cursor:pointer;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;-webkit-tap-highlight-color:transparent}
+.sq.l{background:var(--light)} .sq.d{background:var(--dark)}
+.sq.w{color:#fffdf5;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000,0 1px 1px #000}
+.sq.b{color:#111}
+.sq.sel{box-shadow:inset 0 0 0 4px var(--gold2);background:#f6e08a}
+.sq.ok{background:#6fcf8f}
+.sq.bad{background:#f0827a}
+.sq.mate{background:#e0645c}
+.sq .co{position:absolute;left:2px;bottom:0;font:600 .55rem sans-serif;color:rgba(0,0,0,.45)}
+.msg{width:100%;max-width:520px;min-height:3.2em;padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.msg.good{border-color:var(--good);color:var(--good)}
+.msg.err{border-color:var(--bad);color:var(--bad)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.btn{font:inherit;font-weight:700;padding:10px 20px;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1a1a1a;cursor:pointer;min-height:44px}
+button.btn.ghost{background:transparent;color:var(--gold2)}
+button.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* faq */
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 16px}
+summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--gold2);list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--gold);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{margin:0 0 14px;color:var(--text)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;text-align:center;color:var(--muted);font-size:.88rem}
+@media(max-width:760px){.ad-top{width:100%;max-width:728px;height:90px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>♔ Chess for Beginners</h1>
+  <p>Learn what every piece does, how to start a game well, and practice delivering checkmate in one move.</p>
+  <nav aria-label="Sections">
+    <a href="#pieces">Pieces</a><a href="#openings">Openings</a><a href="#puzzles">Mate-in-1 trainer</a><a href="#blunders">Blunders</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- AD SLOT 1: TOP BANNER 728x90 -->
+<div class="ad ad-top" aria-label="Advertisement">Ad slot 1: 728x90</div>
+
+<section id="pieces">
+  <h2>Chess piece values and movement</h2>
+  <p class="lead">Point values help you judge trades. Tap a card to reveal a pro tip.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="openings">
+  <h2>The 3 golden rules of chess openings</h2>
+  <div class="rules">
+    <div class="box"><h3>1. Control the center</h3><p>Push a center pawn to <span class="tag">e4</span> or <span class="tag">d4</span>. Pieces in the middle of the board reach more squares and attack more.</p></div>
+    <div class="box"><h3>2. Develop minor pieces</h3><p>Bring out your knights, then bishops, before moving any piece twice. Aim to develop all four before launching an attack.</p></div>
+    <div class="box"><h3>3. Castle early</h3><p>Castle within the first 10 moves. Your king hides behind pawns and a rook joins the game.</p></div>
+  </div>
+  <h3 style="margin-top:28px">Special moves</h3>
+  <div class="rules">
+    <div class="box"><h3>Castling</h3><p>Move the king two squares toward a rook, and the rook jumps to the other side. Allowed only if neither piece has moved, squares between are empty, and the king is not in check or passing through an attacked square.</p></div>
+    <div class="box"><h3>En passant</h3><p>If an enemy pawn advances two squares and lands beside your pawn, you may capture it as if it moved one square. You must do it immediately on the next move.</p></div>
+    <div class="box"><h3>Pawn promotion</h3><p>A pawn reaching the far rank must become a queen, rook, bishop, or knight. Almost always choose a queen.</p></div>
+  </div>
+</section>
+
+<section id="puzzles">
+  <h2>Mate-in-1 trainer</h2>
+  <p class="lead">You play White. Find the one move that checkmates Black: click a white piece, then click its destination square.</p>
+  <div class="trainer">
+    <div class="hud">
+      <strong id="ptitle">Puzzle 1 of 5</strong>
+      <span class="score" aria-live="polite">Score: <span id="score">0</span> / 5</span>
+    </div>
+    <div id="board" role="grid" aria-label="Chess puzzle board"></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div class="btns">
+      <button class="btn ghost" id="hintBtn">Show hint</button>
+      <button class="btn ghost" id="resetBtn">Reset puzzle</button>
+      <button class="btn" id="nextBtn" disabled>Next puzzle</button>
+    </div>
+  </div>
+
+  <!-- AD SLOT 2: BOTTOM BOX 300x250 -->
+  <div class="ad ad-box" aria-label="Advertisement">Ad slot 2: 300x250</div>
+</section>
+
+<section id="blunders">
+  <h2>Common beginner blunders to avoid</h2>
+  <details open><summary>What is the most common beginner chess mistake?</summary><p>Leaving pieces undefended, known as "hanging" a piece. Before every move, ask: what can my opponent capture now, and is each of my pieces protected?</p></details>
+  <details><summary>Should I move my queen out early?</summary><p>No. An early queen gets chased by knights and bishops, so you lose time while your opponent develops with tempo. Develop minor pieces first.</p></details>
+  <details><summary>Why is moving the same piece twice in the opening bad?</summary><p>Every extra move with one piece is a move your other pieces do not get to develop. Give each piece one good square, then bring out the next.</p></details>
+  <details><summary>Why should I castle early?</summary><p>An uncastled king in the center is a target. Castling protects it and activates a rook in one move.</p></details>
+  <details><summary>What is wrong with grabbing every pawn?</summary><p>Capturing a pawn with a developed piece can cost you time or open your king. Check whether the capture lets your opponent attack something bigger.</p></details>
+  <details><summary>Should I trade pieces when I am behind?</summary><p>Usually not. Trade pieces when you are ahead in material, and keep pieces on when you are behind so you have chances to attack.</p></details>
+  <details><summary>Why do I keep missing my opponent's threats?</summary><p>Beginners focus only on their own plan. After each opponent move, ask what the move attacks and why it was played, then choose your move.</p></details>
+  <details><summary>What is a pin or fork, and why do beginners fall for them?</summary><p>A fork attacks two pieces at once (knights are famous for it), and a pin freezes a piece because moving it exposes a bigger one behind it. Scan for these before you move.</p></details>
+</section>
+
+</main>
+<footer><div class="wrap">Practice a little every day: three puzzles beat one long session.</div></footer>
+
+<script>
+(function(){
+/* ---------- Piece cards ---------- */
+var PIECES=[
+ {g:"♙",n:"Pawn",v:"1 point",m:"Moves forward one square (two from its starting square). Captures one square diagonally forward.",t:"Pawns cannot move backward, so think before you push them. Pawn structure decides many endgames."},
+ {g:"♘",n:"Knight",v:"3 points",m:"Moves in an L-shape: two squares one way and one square at a right angle. It is the only piece that can jump over others.",t:"A knight on the rim is dim. Keep knights near the center where they reach up to 8 squares."},
+ {g:"♗",n:"Bishop",v:"3 points",m:"Moves any number of squares diagonally and stays on one color for the whole game.",t:"Two bishops working together cover both colors and are especially strong in open positions."},
+ {g:"♖",n:"Rook",v:"5 points",m:"Moves any number of squares horizontally or vertically.",t:"Rooks love open files. Place them behind passed pawns and on the 7th rank."},
+ {g:"♕",n:"Queen",v:"9 points",m:"Moves any number of squares in any straight line: horizontally, vertically, or diagonally.",t:"Powerful but precious. Never trade your queen for a lesser piece unless it wins the game."},
+ {g:"♔",n:"King",v:"Priceless",m:"Moves one square in any direction. It can never move into check. Checkmate wins the game.",t:"Keep the king safe in the opening and middlegame, then use it as an active fighter in the endgame."}
+];
+var cards=document.getElementById("cards");
+PIECES.forEach(function(p){
+  var b=document.createElement("button");
+  b.className="card";b.setAttribute("aria-expanded","false");
+  b.innerHTML='<div class="top"><span class="glyph" aria-hidden="true">'+p.g+'</span><h3 style="margin:0">'+p.n+'</h3><span class="val">'+p.v+'</span></div><p>'+p.m+'</p><div class="tip"><div><div class="tip-in"><strong>Pro tip:</strong> '+p.t+'</div></div></div><div class="hint">Tap for pro tip</div>';
+  b.addEventListener("click",function(){
+    var o=b.getAttribute("aria-expanded")==="true";
+    b.setAttribute("aria-expanded",o?"false":"true");
+    b.querySelector(".hint").textContent=o?"Tap for pro tip":"Tap to hide";
+  });
+  cards.appendChild(b);
+});
+
+/* ---------- Puzzles ---------- */
+/* FEN-style placement, rank 8 at top. Solutions: [fromRow,fromCol,toRow,toCol] (row 0 = rank 8, col 0 = file a) */
+var PUZZLES=[
+ {fen:"6k1/p4ppp/8/8/8/8/5PPP/3R2K1",sol:[[7,3,0,3]],hint:"The black king is boxed in by its own pawns. Use your rook on the open d-file.",why:"Rd8 is checkmate: a back-rank mate. The king's own pawns block every escape."},
+ {fen:"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR",sol:[[3,7,1,5]],hint:"Your queen and bishop both aim at the weak f7 square.",why:"Qxf7 is checkmate (Scholar's Mate). The bishop on c4 protects the queen."},
+ {fen:"7k/p7/5K2/8/8/8/P7/6Q1",sol:[[7,6,1,6]],hint:"Your king guards g7. Bring the queen there.",why:"Qg7 is checkmate. The king protects the queen, and she covers every escape square."},
+ {fen:"6rk/6pp/8/6N1/8/8/8/6K1",sol:[[3,6,1,5]],hint:"The black king is surrounded by its own pieces. Which piece can jump in with check?",why:"Nf7 is a smothered mate: the king cannot move and the knight cannot be captured."},
+ {fen:"5rk1/5pp1/8/8/6Q1/8/1B6/6K1",sol:[[4,6,1,6]],hint:"Your bishop on b2 aims along the long diagonal at g7.",why:"Qxg7 is checkmate. The bishop protects the queen, so the king cannot capture her."}
+];
+var G={"K":"♔","Q":"♕","R":"♖","B":"♗","N":"♘","P":"♙","k":"♚","q":"♛","r":"♜","b":"♝","n":"♞","p":"♟\uFE0E"};
+var boardEl=document.getElementById("board"),msg=document.getElementById("msg"),
+    nextBtn=document.getElementById("nextBtn"),scoreEl=document.getElementById("score"),
+    titleEl=document.getElementById("ptitle"),hintBtn=document.getElementById("hintBtn"),resetBtn=document.getElementById("resetBtn");
+var idx=0,score=0,grid,sel=null,solved=false,tries=0,done=[],finished=false;
+
+function parse(f){return f.split("/").map(function(r){var o=[];r.split("").forEach(function(c){if(/\d/.test(c)){for(var i=0;i<+c;i++)o.push("")}else o.push(c)});return o})}
+function say(t,c){msg.textContent=t;msg.className="msg"+(c?" "+c:"")}
+function load(){
+  grid=parse(PUZZLES[idx].fen);sel=null;solved=false;tries=0;
+  titleEl.textContent="Puzzle "+(idx+1)+" of "+PUZZLES.length;
+  nextBtn.disabled=true;nextBtn.textContent=idx===PUZZLES.length-1?"See final score":"Next puzzle";
+  hintBtn.disabled=false;
+  say("White to move. Find checkmate in one move.");
+  draw();
+}
+function draw(extra){
+  boardEl.innerHTML="";
+  for(var r=0;r<8;r++)for(var c=0;c<8;c++){
+    var p=grid[r][c],s=document.createElement("button");
+    s.className="sq "+((r+c)%2?"d":"l")+(p?(p===p.toUpperCase()?" w":" b"):"");
+    s.type="button";
+    s.dataset.r=r;s.dataset.c=c;
+    s.setAttribute("aria-label",(p||"empty")+" "+"abcdefgh"[c]+(8-r));
+    s.textContent=p?G[p]:"";
+    if(c===0){var n=document.createElement("span");n.className="co";n.textContent=8-r;s.appendChild(n)}
+    if(sel&&sel[0]===r&&sel[1]===c)s.classList.add("sel");
+    if(extra&&extra.r===r&&extra.c===c)s.classList.add(extra.cls);
+    s.addEventListener("click",onSq);
+    boardEl.appendChild(s);
+  }
+}
+function onSq(e){
+  if(solved)return;
+  var r=+e.currentTarget.dataset.r,c=+e.currentTarget.dataset.c,p=grid[r][c];
+  if(!sel){
+    if(p&&p===p.toUpperCase()){sel=[r,c];say("Selected "+p2n(p)+" on "+"abcdefgh"[c]+(8-r)+". Now click the destination square.");draw()}
+    else say("Click one of the white pieces first.","err");
+    return;
+  }
+  if(sel[0]===r&&sel[1]===c){sel=null;say("Selection cleared.");draw();return}
+  if(p&&p===p.toUpperCase()){sel=[r,c];say("Selected "+p2n(p)+". Now click the destination square.");draw();return}
+  var ok=PUZZLES[idx].sol.some(function(s){return s[0]===sel[0]&&s[1]===sel[1]&&s[2]===r&&s[3]===c});
+  if(ok){
+    grid[r][c]=grid[sel[0]][sel[1]];grid[sel[0]][sel[1]]="";
+    sel=null;solved=true;
+    var first=!done[idx];if(first&&tries===0){score++;scoreEl.textContent=score}done[idx]=true;
+    draw({r:r,c:c,cls:"ok"});
+    markKing();
+    say("Checkmate! "+PUZZLES[idx].why+(!first?" (Already scored.)":tries?" (No point this time: you needed more than one try.)":" +1 point."),"good");
+    nextBtn.disabled=false;hintBtn.disabled=true;
+  }else{
+    tries++;var f=sel;sel=null;
+    draw({r:r,c:c,cls:"bad"});
+    say("Not checkmate. The black king can still escape or the check can be stopped. Try another move, or use the hint.","err");
+    setTimeout(function(){if(!solved)draw()},700);
+  }
+}
+function markKing(){
+  var sqs=boardEl.children;
+  for(var i=0;i<64;i++){var r=Math.floor(i/8),c=i%8;if(grid[r][c]==="k")sqs[i].classList.add("mate")}
+}
+function p2n(p){return {K:"King",Q:"Queen",R:"Rook",B:"Bishop",N:"Knight",P:"Pawn"}[p.toUpperCase()]}
+hintBtn.addEventListener("click",function(){say("Hint: "+PUZZLES[idx].hint)});
+resetBtn.addEventListener("click",function(){load()});
+nextBtn.addEventListener("click",function(){
+  if(finished){idx=0;score=0;done=[];finished=false;scoreEl.textContent=0;load();return}
+  if(idx<PUZZLES.length-1){idx++;load()}
+  else{
+    var m=score===5?"Perfect! You are ready for real games.":score>=3?"Nice work. Replay to reach 5 out of 5.":"Good start. Review the piece guide and try again.";
+    say("Final score: "+score+" / 5. "+m,"good");
+    nextBtn.textContent="Play again";finished=true;
+  }
+});
+load();
+})();
+</script>
+</body>
+</html>
